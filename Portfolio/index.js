@@ -6,8 +6,9 @@ const projects = [
     {
         id: "etracker", title: "ETracker", featured: true, type: "Application",
         category: "Local-first finance", image: "assets/reports_dark.webp",
-        description: "A local-first personal finance workspace for transactions, budgets, savings and financial insights.",
-        detail: "Built with a React interface and a Rust backend in Tauri. The preview supports offline statement review, including CSV, Excel and PDF imports. Device sync is not yet implemented.",
+        description: "An installable, local-first personal finance app for managing accounts, transactions, budgets, savings and subscriptions across desktop and Android.",
+        detail: "ETracker brings everyday financial planning into a dedicated app built with React, Rust and Tauri. It targets Windows, Ubuntu/Linux and ARM64 Android. Its preview includes offline statement imports, review and balance reconciliation. Android device verification remains in progress, and device sync is not yet implemented.",
+        highlights: ["Windows, Ubuntu/Linux and Android builds", "Budgets, savings and statement imports", "Local-first financial workflows"],
         stack: ["React", "TypeScript", "Rust", "Tauri", "SQLite"],
         source: github + "/ETracker", demo: "https://alvinlionel.github.io/ETracker/", demoLabel: "Project website"
     },
@@ -22,16 +23,18 @@ const projects = [
     {
         id: "homex", title: "HomeX", featured: true, type: "Full-stack",
         category: "Marketplace", image: "assets/homeX.png",
-        description: "A home essentials and local-services platform with product discovery, merchant tools and map views.",
-        detail: "The React client connects to a TypeScript Express API and MySQL database. Listings support direct contact. Online payments and in-app messaging are outside the current scope.",
+        description: "A community marketplace where people can shop for home supplies from home, discover nearby services and list home products for resale.",
+        detail: "HomeX brings shoppers and merchants together through product discovery, local map views, listings and merchant tools. The React client connects to a TypeScript Express API and MySQL database. Listings support direct contact. Online payments and in-app messaging are outside the current scope.",
+        highlights: ["Home supplies and resale listings", "Local discovery and map views", "Merchant inventory workflows"],
         stack: ["React", "TypeScript", "Express", "MySQL", "Leaflet"],
         source: github + "/HomeDepo"
     },
     {
         id: "lockboxx", title: "LockBoxX", featured: true, type: "Application",
         category: "Security application", image: "assets/lbx.png",
-        description: "A security-focused browser application for working with text and files.",
-        detail: "A standalone frontend application built with React, TypeScript and Vite. The project is also available in the original projects collection.",
+        description: "A browser-based file security application that encrypts and decrypts text and major file types entirely on the user's device, without a server.",
+        detail: "LockBoxX provides a client-side workspace for encrypting and decrypting files, including images, audio and video. Processing stays in the browser. The standalone frontend is built with React, TypeScript and Vite.",
+        highlights: ["Client-side encryption and decryption", "Text, images, audio, video and files", "No server required for file processing"],
         stack: ["React", "TypeScript", "Vite"],
         source: github + "/LockBoxX", demo: "https://lockboxx.vercel.app/", demoLabel: "Visit site"
     },
@@ -145,6 +148,12 @@ function tagsFor(stack) {
     return list;
 }
 
+function highlightsFor(highlights) {
+    const list = element("ul", "project-highlights");
+    highlights.forEach((highlight) => list.append(element("li", "", highlight)));
+    return list;
+}
+
 function openProject(project, trigger) {
     lastTrigger = trigger;
     dialogContent.replaceChildren();
@@ -160,7 +169,9 @@ function openProject(project, trigger) {
     dialogContent.append(title, element("p", "dialog-description", project.description));
     const detail = element("p", "dialog-description", project.detail);
     detail.style.marginTop = "10px";
-    dialogContent.append(detail, tagsFor(project.stack));
+    dialogContent.append(detail);
+    if (project.highlights) dialogContent.append(highlightsFor(project.highlights));
+    dialogContent.append(tagsFor(project.stack));
     const links = element("div", "dialog-links");
     function addLink(url, label, className) {
         const link = element("a", className, label + " ↗");
@@ -189,9 +200,12 @@ function renderFeatured() {
         visual.append(element("span", "image-index", "0" + (index + 1) + " / 04"));
         const body = element("div", "feature-body");
         body.append(element("p", "category", project.category), element("h3", "", project.title),
-            element("p", "", project.description), tagsFor(project.stack));
+            element("p", "", project.description));
+        if (project.highlights) body.append(highlightsFor(project.highlights));
+        body.append(tagsFor(project.stack));
         const button = element("button", "detail-button", "View project ↗");
         button.type = "button";
+        button.setAttribute("aria-label", "View " + project.title + " project banner and details");
         button.addEventListener("click", () => openProject(project, button));
         body.append(button);
         card.append(visual, body);
